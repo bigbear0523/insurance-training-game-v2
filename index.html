@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>契約内容確認活動トレーニング</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════
+       タイトル画面
+  ═══════════════════════════════════════════════════ -->
+  <div id="screen-title" class="screen hidden">
+    <div class="title-container">
+      <h1 class="title-main">確認活動トレーニング</h1>
+      <p class="title-sub">聞く力と信頼を、15問で磨く。</p>
+
+      <div class="title-info-cards">
+        <div class="info-card">
+          <div class="info-card-text"><span class="info-card-label">所要時間</span><strong>約10分</strong></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-text"><span class="info-card-label">設問</span><strong>15問</strong></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-text"><span class="info-card-label">評価</span><strong>5段階</strong></div>
+        </div>
+      </div>
+
+      <div class="persona-selection">
+        <div class="persona-selection-header">
+          <h3 class="persona-section-title">ケース選択</h3>
+          <span class="progress-summary" id="progress-summary"></span>
+        </div>
+        <div class="persona-filters" id="persona-filters"></div>
+        <div class="persona-random-wrap">
+          <button class="persona-random-btn" id="random-select-btn">ランダムに選ぶ</button>
+          <span class="random-toast random-toast-hide" id="random-toast"></span>
+        </div>
+        <div class="persona-detail" id="persona-detail"></div>
+        <div class="progress-reset-wrap" id="progress-reset-wrap">
+          <button class="progress-reset-btn" id="progress-reset-btn">進捗をリセット...</button>
+        </div>
+      </div>
+
+      <div class="title-cta-area">
+        <button id="start-btn" class="btn-primary btn-large">はじめる</button>
+        <p class="title-note">確認活動の対話力を磨くトレーニングです</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       ゲーム画面
+  ═══════════════════════════════════════════════════ -->
+  <div id="screen-game" class="screen hidden">
+
+    <!-- フェーズ切り替えオーバーレイ（フェーズ変わりに表示） -->
+    <div id="phase-intro-overlay" class="phase-intro-overlay hidden">
+      <div class="phase-intro-card">
+        <div class="phase-intro-icon"></div>
+        <div id="phase-intro-title" class="phase-intro-title">フェーズ1：現在の確認</div>
+        <div id="phase-intro-detail" class="phase-intro-detail">今の加入内容を確認しながら、山田さんの生活状況を把握していきましょう。</div>
+      </div>
+    </div>
+
+    <!-- 上部：パラメータ表示 -->
+    <header class="game-header">
+      <div class="params-grid">
+        <div class="param-item">
+          <div class="param-label">信頼度</div>
+          <div class="param-bar-wrap">
+            <div class="param-bar">
+              <div id="bar-trust" class="bar-fill bar-mid" style="width: 25%"></div>
+            </div>
+            <span id="val-trust" class="param-val">25</span>
+          </div>
+        </div>
+        <div class="param-item">
+          <div class="param-label">理解度</div>
+          <div class="param-bar-wrap">
+            <div class="param-bar">
+              <div id="bar-understanding" class="bar-fill bar-mid" style="width: 20%"></div>
+            </div>
+            <span id="val-understanding" class="param-val">20</span>
+          </div>
+        </div>
+        <div class="param-item">
+          <div class="param-label">把握度</div>
+          <div class="param-bar-wrap">
+            <div class="param-bar">
+              <div id="bar-awareness" class="bar-fill bar-low" style="width: 15%"></div>
+            </div>
+            <span id="val-awareness" class="param-val">15</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- フェーズ進行バー -->
+    <div class="phase-bar-container">
+      <div id="current-phase-label" class="current-phase-label">フェーズ1：現在</div>
+      <div id="phase-bar" class="phase-bar"></div>
+    </div>
+
+    <!-- メインコンテンツ -->
+    <main class="game-main">
+
+      <!-- 問題進捗 -->
+      <div id="question-progress" class="question-progress">1 / 15</div>
+
+      <!-- こちらの発問 -->
+      <div id="agent-prompt-wrap" class="agent-prompt-wrap">
+        <div class="agent-prompt-header">
+          <span class="agent-prompt-icon">🧑‍💼</span>
+          <span class="agent-prompt-label">発問</span>
+          <span id="agent-prompt-aim" class="agent-prompt-aim"></span>
+        </div>
+        <p id="agent-prompt-text" class="agent-prompt-text"></p>
+      </div>
+      <p id="skip-hint" class="skip-hint hidden">タップで次を表示できます</p>
+
+      <!-- お客さまの返答 -->
+      <div class="customer-bubble-wrap">
+        <div class="customer-avatar">
+          <span class="avatar-icon">🧑</span>
+          <span class="avatar-label" id="avatar-label">高橋さん</span>
+        </div>
+        <div class="customer-bubble">
+          <p id="customer-message">...</p>
+        </div>
+      </div>
+
+      <!-- 音声コントロール（app.js で動的に中身を生成） -->
+      <div id="speech-controls" class="speech-controls"></div>
+
+      <!-- 担当者ラベル -->
+      <div class="agent-label">
+        <span class="agent-icon">🧑‍💼</span>
+        <span>対応を選んでください</span>
+      </div>
+
+      <!-- 選択肢 -->
+      <div id="choices-area" class="choices-area"></div>
+
+      <!-- フィードバック -->
+      <div id="feedback-area" class="feedback-area hidden"></div>
+
+      <!-- 次へボタン -->
+      <div class="next-btn-wrap">
+        <button id="next-btn" class="btn-primary hidden">次へ</button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       結果画面
+  ═══════════════════════════════════════════════════ -->
+  <div id="screen-result" class="screen hidden">
+    <div class="result-container">
+
+      <h2 class="result-heading">総合評価</h2>
+
+      <div class="result-rank-wrap">
+        <div id="result-rank" class="result-rank rank-a">A</div>
+        <div class="result-rank-info">
+          <div id="result-title" class="result-title">着実な信頼構築</div>
+          <div id="result-score" class="result-score">総合スコア：70 / 100</div>
+        </div>
+      </div>
+
+      <p id="result-description" class="result-description"></p>
+
+      <div class="result-params">
+        <h3 class="result-section-title">パラメータ</h3>
+        <div class="result-param-row">
+          <span id="result-trust" class="result-param-label">信頼度：－</span>
+          <div class="result-param-bar">
+            <div id="result-bar-trust" class="result-bar-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="result-param-row">
+          <span id="result-understanding" class="result-param-label">理解度：－</span>
+          <div class="result-param-bar">
+            <div id="result-bar-understanding" class="result-bar-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="result-param-row">
+          <span id="result-awareness" class="result-param-label">課題把握度：－</span>
+          <div class="result-param-bar">
+            <div id="result-bar-awareness" class="result-bar-fill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-section">
+        <h3 class="result-section-title result-section-good">良かった点</h3>
+        <ul id="result-good-points" class="result-list result-list-good"></ul>
+      </div>
+
+      <div class="result-section">
+        <h3 class="result-section-title result-section-improve">改善点</h3>
+        <ul id="result-improvements" class="result-list result-list-improve"></ul>
+      </div>
+
+      <div id="result-phase-review" class="result-phase-review"></div>
+
+      <div class="result-field-tip-wrap">
+        <p id="result-field-tip" class="result-field-tip-text"></p>
+      </div>
+
+      <div id="result-next-cases" class="result-next-cases"></div>
+
+      <div class="review-btn-wrap">
+        <button id="review-btn" class="btn-review">復習する</button>
+        <p class="review-btn-hint">対応を振り返れます</p>
+      </div>
+
+      <div class="result-buttons">
+        <button id="retry-btn" class="btn-primary">もう一度</button>
+        <button id="title-btn" class="btn-secondary">トップへ</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       復習画面
+  ═══════════════════════════════════════════════════ -->
+  <div id="screen-review" class="screen hidden">
+    <div class="review-container">
+      <div class="review-top-bar">
+        <button id="review-back-btn" class="review-back-btn">結果に戻る</button>
+      </div>
+      <h2 class="review-heading">復習</h2>
+      <div class="review-controls">
+        <label class="review-toggle-label">
+          <input type="checkbox" id="review-show-all" class="review-toggle-check" />
+          <span>すべて表示</span>
+        </label>
+        <span id="review-count" class="review-count"></span>
+      </div>
+      <div id="review-list" class="review-list"></div>
+      <div class="review-footer">
+        <button id="review-back-btn-bottom" class="btn-secondary">結果に戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 既存シナリオファイル ═══ -->
+  <script src="scenario.js"></script>
+  <script src="scenario_watanabe.js"></script>
+  <script src="scenario_ito.js"></script>
+  <script src="scenario_yamada.js"></script>
+  <script src="scenario_tanaka.js"></script>
+  <script src="scenario_matsuda.js"></script>
+  <script src="scenario_sato.js"></script>
+  <script src="scenario_f60_nakamura.js"></script>
+  <script src="scenario_m70_kobayashi.js"></script>
+  <script src="scenario_m20_yoshida.js"></script>
+  <script src="scenario_f20_mori.js"></script>
+  <script src="scenario_f30_kono.js"></script>
+
+  <!-- ═══ 新規シナリオファイル（24本） ═══ -->
+  <script src="scenario_m20_intermediate.js"></script>
+  <script src="scenario_m20_advanced.js"></script>
+  <script src="scenario_f20_intermediate.js"></script>
+  <script src="scenario_f20_advanced.js"></script>
+  <script src="scenario_m30_intermediate.js"></script>
+  <script src="scenario_m30_advanced.js"></script>
+  <script src="scenario_f30_beginner.js"></script>
+  <script src="scenario_f30_advanced.js"></script>
+  <script src="scenario_m40_beginner.js"></script>
+  <script src="scenario_m40_advanced.js"></script>
+  <script src="scenario_f40_beginner.js"></script>
+  <script src="scenario_f40_advanced.js"></script>
+  <script src="scenario_m50_intermediate.js"></script>
+  <script src="scenario_m50_advanced.js"></script>
+  <script src="scenario_f50_beginner.js"></script>
+  <script src="scenario_f50_advanced.js"></script>
+  <script src="scenario_m60_beginner.js"></script>
+  <script src="scenario_m60_intermediate.js"></script>
+  <script src="scenario_f60_beginner.js"></script>
+  <script src="scenario_f60_advanced.js"></script>
+  <script src="scenario_m70_beginner.js"></script>
+  <script src="scenario_m70_intermediate.js"></script>
+  <script src="scenario_f70_beginner.js"></script>
+  <script src="scenario_f70_advanced.js"></script>
+
+  <!-- ═══ 80代シナリオファイル（6本） ═══ -->
+  <script src="scenario_m80_beginner.js"></script>
+  <script src="scenario_m80_intermediate.js"></script>
+  <script src="scenario_m80_advanced.js"></script>
+  <script src="scenario_f80_beginner.js"></script>
+  <script src="scenario_f80_intermediate.js"></script>
+  <script src="scenario_f80_advanced.js"></script>
+
+  <script src="personas.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
